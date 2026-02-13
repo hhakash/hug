@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Virtual Hug for ppita ❤️</title>
+    <!-- Funky & Lovely Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #a29bfe;
+            --secondary-purple: #d6303120; 
+            --bg-lavender: #f3f0ff;
+            --accent-purple: #6c5ce7;
+            --dark-purple: #4834d4;
+            --text-color: #2d3436;
+            --funky-font: 'Bubblegum Sans', cursive;
+            --lovely-font: 'Fredoka', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-lavender);
+            color: var(--text-color);
+            font-family: var(--lovely-font);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            background: white;
+            padding: 25px 20px;
+            border-radius: 35px;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.15);
+            margin-top: 10px;
+            position: relative;
+            border: 3px solid var(--primary-purple);
+        }
+
+        h1 {
+            font-family: var(--funky-font);
+            color: var(--dark-purple);
+            margin-bottom: 5px;
+            font-size: 2.5rem;
+            line-height: 1.2;
+        }
+
+        .recipient-tag {
+            font-family: var(--funky-font);
+            font-size: 1.4rem;
+            color: var(--accent-purple);
+            margin-bottom: 25px;
+        }
+
+        /* --- Mood Section --- */
+        .section {
+            margin-bottom: 25px;
+            padding: 20px 15px;
+            background: #fdfbff;
+            border-radius: 25px;
+            border: 2px solid #efebff;
+        }
+
+        .section-title {
+            font-family: var(--funky-font);
+            color: var(--dark-purple);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mood-btn {
+            background: white;
+            border: 2px solid var(--primary-purple);
+            padding: 12px 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: var(--lovely-font);
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .mood-btn span {
+            font-size: 1.5rem;
+        }
+
+        .mood-btn:active {
+            transform: scale(0.9);
+        }
+
+        .mood-btn.active {
+            background: var(--accent-purple);
+            color: white;
+            border-color: var(--dark-purple);
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+        }
+
+        #moodResult {
+            margin-top: 12px;
+            font-weight: 600;
+            color: var(--accent-purple);
+            min-height: 48px;
+            font-size: 1rem;
+            padding: 0 10px;
+        }
+
+        /* --- Slider --- */
+        .slider-container {
+            padding: 10px 5px;
+        }
+
+        #hugSlider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 12px;
+            border-radius: 10px;
+            background: #dfe6e9;
+            outline: none;
+            margin: 15px 0;
+        }
+
+        #hugSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent-purple);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        /* --- Voucher Box --- */
+        .coupon-box {
+            background: white;
+            border: 3px dashed var(--primary-purple);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .coupon-box.active { 
+            display: block; 
+            animation: popIn 0.5s forwards; 
+        }
+
+        .voucher-header {
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            color: #b2bec3;
+            text-transform: uppercase;
+        }
+
+        .coupon-title {
+            font-family: var(--funky-font);
+            font-size: 1.6rem;
+            color: var(--dark-purple);
+            margin: 12px 0;
+        }
+
+        .signed-by {
+            font-family: var(--funky-font);
+            font-size: 1.3rem;
+            color: var(--accent-purple);
+            margin-top: 10px;
+        }
+
+        .redeem-notice {
+            background: #6c5ce710;
+            padding: 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--dark-purple);
+            margin-top: 20px;
+            font-weight: 600;
+            border: 1px solid var(--primary-purple);
+            line-height: 1.4;
+        }
+
+        .btn {
+            font-family: var(--funky-font);
+            font-size: 1.3rem;
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 250px;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+            transition: 0.3s;
+        }
+
+        .btn:active {
+            background: var(--dark-purple);
+            transform: translateY(2px);
+        }
+
+        /* Animations */
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); opacity: 0.8; } 100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; } }
+        
+        .heart {
+            position: fixed;
+            color: var(--accent-purple);
+            pointer-events: none;
+            z-index: 999;
+            animation: floatUp 3s linear forwards;
+        }
+
+        .vibrate-active { animation: shake 0.15s infinite; }
+        @keyframes shake { 0%, 100% { transform: translate(1px, 1px); } 50% { transform: translate(-1px, -1px); } }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 380px) {
+            h1 { font-size: 2.1rem; }
+            .mood-grid { gap: 8px; }
+            .mood-btn { font-size: 0.75rem; padding: 10px 2px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Happy Hug Day!</h1>
+        <div class="recipient-tag">For: ppita</div>
+
+        <!-- Mood Section -->
+        <div class="section">
+            <div class="section-title">How's the mood, ppita?</div>
+            <div class="mood-grid">
+                <button class="mood-btn" onclick="suggestHug('Sad', this)"><span>🥺</span>Sad</button>
+                <button class="mood-btn" onclick="suggestHug('Happy', this)"><span>😊</span>Happy</button>
+                <button class="mood-btn" onclick="suggestHug('Tired', this)"><span>😴</span>Tired</button>
+                <button class="mood-btn" onclick="suggestHug('Anxious', this)"><span>😰</span>Worried</button>
+                <button class="mood-btn" onclick="suggestHug('Cuddly', this)"><span>🧸</span>Cuddly</button>
+                <button class="mood-btn" onclick="suggestHug('MissMe', this)"><span>🏠</span>Miss You</button>
+            </div>
+            <div id="moodResult">Pick a mood...</div>
+        </div>
+
+        <!-- Live Hug-o-Meter -->
+        <div class="section">
+            <div class="section-title">Hug-o-Meter</div>
+            <div class="slider-container">
+                <input type="range" id="hugSlider" min="0" max="100" value="0">
+            </div>
+            <p id="hugStatus" style="margin-top: 5px; font-weight: 600; font-size: 1rem; color: var(--accent-purple);">Slide to feel it...</p>
+        </div>
+
+        <!-- Hug Box -->
+        <div class="section">
+            <div class="section-title">Hug Box</div>
+            <p style="font-size: 0.85rem; margin-bottom: 15px; color: #636e72;">Adjust the intensity on the meter first!</p>
+            <button class="btn" onclick="generateCoupon()">Get Your Hug</button>
+            
+            <div id="coupon" class="coupon-box">
+                <div class="voucher-header">Official Lavender Voucher</div>
+                <div id="couponText" class="coupon-title">Generating...</div>
+                <div style="font-size: 0.9rem; color: #636e72;">Recipient: <strong>ppita</strong></div>
+                <div class="signed-by">Signed by: hha</div>
+                <div id="couponId" style="font-size: 0.65rem; margin-top: 12px; color: #b2bec3; letter-spacing: 1px;"></div>
+            </div>
+        </div>
+
+        <div class="redeem-notice">
+            📢 NOTE: You must show this to me the next time we meet to redeem these physical hugs!
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('hugSlider');
+        const statusText = document.getElementById('hugStatus');
+        const couponBox = document.getElementById('coupon');
+        const couponText = document.getElementById('couponText');
+        const couponId = document.getElementById('couponId');
+        const moodResult = document.getElementById('moodResult');
+
+        const hugs = {
+            'Sad': "The 'Safe Haven' Hug: I'll hold you tight until all the sad thoughts disappear. 💜",
+            'Happy': "The 'Happy Dance' Hug: A big squeeze while we jump around together! ✨",
+            'Tired': "The 'Pillow' Hug: Just lean on me and close your eyes. I'm your rest. 💤",
+            'Anxious': "The 'Grounding' Hug: A firm, steady hold to remind you you're safe with me. ⚓",
+            'Cuddly': "The 'Velcro' Hug: I'm sticking to you and never letting go! 🐨",
+            'MissMe': "The 'Soul' Hug: I'm sending my love through the screen right now. ✈️"
+        };
+
+        const voucherDatabase = [
+            { range: [0, 25], types: ["A Gentle Shoulder Squeeze", "The 'I'm Here' Hug", "A Sweet Lil' Poke-Hug"] },
+            { range: [26, 55], types: ["One Cozy Blanket Cuddle", "A Warm Lavender Squeeze", "The 5-Minute Sofa Hug"] },
+            { range: [56, 85], types: ["A Giant Bear Hug", "The 'Pick-You-Up' Special", "A 'Crush-the-Stress' Squeeze"] },
+            { range: [86, 100], types: ["The 'Never Let Go' Hug", "An Infinite Soul-Bonding Squeeze", "The Ultimate Home-Coming Hug"] }
+        ];
+
+        function suggestHug(mood, btn) {
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            moodResult.innerHTML = hugs[mood];
+            createCelebration(6);
+            if (navigator.vibrate) navigator.vibrate(30);
+        }
+
+        slider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            const messages = ["A light touch... ✨", "Getting warmer! 🌸", "A solid squeeze! 💜", "Total love overload! 🌌", "BEYOND THE UNIVERSE! 🪐"];
+            statusText.innerText = messages[Math.floor(val/21)] || messages[4];
+            
+            if (val > 5 && val % 10 === 0) createHeart();
+            
+            if (val > 90) {
+                if (navigator.vibrate) navigator.vibrate(50);
+                document.querySelector('.container').classList.add('vibrate-active');
+            } else {
+                document.querySelector('.container').classList.remove('vibrate-active');
+            }
+        });
+
+        function generateCoupon() {
+            const currentIntensity = parseInt(slider.value);
+            const intensityCategory = voucherDatabase.find(cat => currentIntensity >= cat.range[0] && currentIntensity <= cat.range[1]) || voucherDatabase[0];
+            const randomType = intensityCategory.types[Math.floor(Math.random() * intensityCategory.types.length)];
+            
+            couponText.innerText = randomType;
+            couponId.innerText = "LAVENDER-AUTH-" + Math.random().toString(36).substr(2, 5).toUpperCase() + "-INT" + currentIntensity;
+            
+            couponBox.classList.remove('active');
+            void couponBox.offsetWidth; // Reset animation
+            couponBox.classList.add('active');
+
+            createCelebration(12);
+            if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '💜';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.bottom = '0';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 3000);
+        }
+
+        function createCelebration(count) {
+            for(let i=0; i<count; i++) {
+                setTimeout(createHeart, i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
